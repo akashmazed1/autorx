@@ -69,7 +69,7 @@ footer b{color:var(--grn)}
 }
 @media print{
  body>*{display:none!important}
- #printArea{display:flex!important;flex-direction:column;min-height:96vh;color:#000;background:#fff;font-family:'Noto Sans Bengali',sans-serif;padding:4mm}
+ #printArea{display:flex!important;flex-direction:column;height:var(--ph,277mm);overflow:hidden;box-sizing:border-box;color:#000;background:#fff;font-family:'Noto Sans Bengali',sans-serif;padding:4mm}
  .p-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2.5px solid #16a34a;padding-bottom:8px}.p-head .p-doc{text-align:left}.p-head .p-chamber{text-align:right}
  .p-head h1{font-size:23px}.p-head p{font-size:13px;color:#333}
  .p-pat{display:flex;flex-wrap:wrap;gap:6px 22px;border-bottom:1px solid #999;padding:8px 2px;font-size:14px}
@@ -385,7 +385,8 @@ function printRx(r,withHeader){
  </div>
  <div class="p-foot">নিয়ম মাফিক ঔষধ খাবেন। ডাক্তারের পরামর্শ ব্যতীত ঔষধ পরিবর্তন নিষেধ।<br><small>Auto Rx — Powered by MR Digital</small></div>`;
  let st=document.getElementById("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
- st.textContent="@page{size:"+(o.pageSize||"A4")+";margin:8mm}";
+ const ps=o.pageSize||"A4";
+ st.textContent="@page{size:"+ps+";margin:5mm} #printArea{--ph:"+(ps==="A5"?"190mm":"277mm")+"}";
  window.print()}
 function savePrint(withHeader){const r=saveRx();printRx(r,withHeader)}
 function newRx(){["pName","pAge","pMobile","pAddr","pWt","dx","cc","ix","drugHist","pastHist","advice","followUp"].forEach(id=>$(id).value="");
