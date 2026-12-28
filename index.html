@@ -59,6 +59,18 @@ footer{text-align:center;color:var(--mut);padding:22px;font-size:13.5px}
 footer b{color:var(--grn)}
 .toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:var(--grn);color:#04150a;font-weight:800;padding:11px 20px;border-radius:99px;display:none;z-index:99}
 #printArea{display:none}
+#previewModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;overflow:auto;padding:16px}
+#previewPage{background:#fff;color:#000;max-width:820px;margin:auto;padding:28px;border-radius:6px}
+#previewPage .p-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2.5px solid #16a34a;padding-bottom:8px}
+#previewPage .p-chamber{text-align:right}
+#previewPage .p-pat{display:flex;flex-wrap:wrap;gap:6px 22px;border-bottom:1px solid #999;padding:8px 2px;font-size:14px}
+#previewPage .p-body{display:grid;grid-template-columns:34% 66%;min-height:520px}
+#previewPage .p-left{border-right:1px solid #999;padding:10px 12px 10px 2px;font-size:13.5px}
+#previewPage .p-right{padding:10px 2px 10px 16px}
+#previewPage .p-left h4{text-decoration:underline;margin:10px 0 5px}
+#previewPage .p-rx{font-size:30px;font-weight:800}
+#previewPage .p-med{margin:13px 0}#previewPage .p-sign{text-align:right;margin-top:34px}
+#previewPage .p-foot{text-align:center;border-top:1px solid #999;padding-top:7px;font-size:13px}
 @media(max-width:820px){
  .cols{grid-template-columns:1fr}.medrow{grid-template-columns:1fr 1fr}
  nav{display:none}
@@ -69,7 +81,7 @@ footer b{color:var(--grn)}
 }
 @media print{
  body>*{display:none!important}
- #printArea{display:flex!important;flex-direction:column;height:var(--ph,277mm);overflow:hidden;box-sizing:border-box;color:#000;background:#fff;font-family:'Noto Sans Bengali',sans-serif;padding:4mm}
+ #printArea{display:flex!important;flex-direction:column;height:var(--ph,272mm);overflow:hidden;box-sizing:border-box;color:#000;background:#fff;font-family:'Noto Sans Bengali',sans-serif;padding:4mm}
  .p-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2.5px solid #16a34a;padding-bottom:8px}.p-head .p-doc{text-align:left}.p-head .p-chamber{text-align:right}
  .p-head h1{font-size:23px}.p-head p{font-size:13px;color:#333}
  .p-pat{display:flex;flex-wrap:wrap;gap:6px 22px;border-bottom:1px solid #999;padding:8px 2px;font-size:14px}
@@ -162,6 +174,7 @@ footer b{color:var(--grn)}
 </div>
 
 <div class="actions">
+<button class="btn2" onclick="previewRx()">👁️ Preview</button>
 <button class="btn" onclick="savePrint(true)">🖨️ Save &amp; Print</button>
 <button class="btn btn-y" onclick="savePrint(false)">Save &amp; Print (Header ছাড়া)</button>
 <button class="btn2" onclick="saveOnly()">💾 Save Only</button>
@@ -269,6 +282,7 @@ footer b{color:var(--grn)}
 <nav class="bottomnav" id="botnav"></nav>
 <div class="toast" id="toast"></div>
 <div id="printArea"></div>
+<div id="previewModal" onclick="if(event.target===this)this.style.display='none'"><div style="max-width:820px;margin:0 auto 10px;text-align:right"><button class="btn" onclick="document.getElementById('previewModal').style.display='none';savePrint(true)">🖨️ Print</button> <button class="btn2" onclick="document.getElementById('previewModal').style.display='none'">✕ Close</button></div><div id="previewPage"></div></div>
 
 <script src="meds.js"></script>
 <script>
@@ -361,10 +375,10 @@ function saveRx(){const r=collect();const all=store.get("rx",[]);all.unshift(r);
 function saveOnly(){saveRx();toast("Prescription save হয়েছে ✓")}
 function header(){return store.get("header",{name:"",desig:"",extra:"",chamberName:"",chamberAddr:"",chamberPhone:""})}
 function opts(){return store.get("opts",{header:true,cc:true,oe:true,ix:true,advice:true,pageSize:"A4"})}
-function printRx(r,withHeader){
+function buildPrintHtml(r,withHeader){
  const h=header(),o=opts();
  const d=r.date?new Date(r.date+"T00:00").toLocaleDateString("en-GB"):"";
- $("printArea").innerHTML=`
+ return `
  ${withHeader&&o.header?`<div class="p-head"><div class="p-doc"><h1>${h.name||"Auto Rx"}</h1>${h.extra?`<p>${h.extra}</p>`:""}${h.desig?`<p>${h.desig}</p>`:""}</div><div class="p-chamber">${h.chamberName?`<p><b>${h.chamberName}</b></p>`:""}${h.chamberAddr?`<p>${h.chamberAddr}</p>`:""}${h.chamberPhone?`<p>Phone: ${h.chamberPhone}</p>`:""}</div></div>`:""}
  <div class="p-pat"><span><b>Name:</b> ${r.name}</span><span><b>Age:</b> ${r.age}</span><span><b>Sex:</b> ${r.sex}</span><span><b>Date:</b> ${d}</span><span><b>Reg. No:</b> ${r.reg}</span>${r.wt?`<span><b>Wt:</b> ${r.wt} Kg</span>`:""}${r.mobile?`<span><b>Mobile:</b> ${r.mobile}</span>`:""}${r.addr?`<span><b>Address:</b> ${r.addr}</span>`:""}</div>
  <div class="p-body">
@@ -383,10 +397,12 @@ function printRx(r,withHeader){
    <div class="p-sign">...........................<br>Signature</div>
   </div>
  </div>
- <div class="p-foot">নিয়ম মাফিক ঔষধ খাবেন। ডাক্তারের পরামর্শ ব্যতীত ঔষধ পরিবর্তন নিষেধ।<br><small>Auto Rx — Powered by MR Digital</small></div>`;
+ <div class="p-foot">নিয়ম মাফিক ঔষধ খাবেন। ডাক্তারের পরামর্শ ব্যতীত ঔষধ পরিবর্তন নিষেধ।<br><small>Auto Rx — Powered by MR Digital</small></div>`}
+function previewRx(){$("previewPage").innerHTML=buildPrintHtml(collect(),true);$("previewModal").style.display="block"}
+function printRx(r,withHeader){$("printArea").innerHTML=buildPrintHtml(r,withHeader);const o=opts();
  let st=document.getElementById("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
  const ps=o.pageSize||"A4";
- st.textContent="@page{size:"+ps+";margin:5mm} #printArea{--ph:"+(ps==="A5"?"190mm":"277mm")+"}";
+ st.textContent="@page{size:"+ps+";margin:5mm} #printArea{--ph:"+(ps==="A5"?"186mm":"272mm")+"}";
  window.print()}
 function savePrint(withHeader){const r=saveRx();printRx(r,withHeader)}
 function newRx(){["pName","pAge","pMobile","pAddr","pWt","dx","cc","ix","drugHist","pastHist","advice","followUp"].forEach(id=>$(id).value="");
