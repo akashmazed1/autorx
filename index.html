@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto Rx — Prescription Writing</title>
+<meta name="description" content="Auto Rx — সহজে প্রেসক্রিপশন লিখুন, প্রিন্ট করুন। Powered by MR Digital">
+<style>
+:root{--bg:#0a1410;--card:#122019;--card2:#182a20;--line:#24402f;--txt:#f2f7f3;--mut:#9db8a7;--grn:#22c55e;--grn2:#16a34a;--yel:#fbbf24;--red:#f87171;--blue:#38bdf8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,'Hind Siliguri','Noto Sans Bengali',sans-serif;padding-bottom:76px}
+header{position:sticky;top:0;z-index:60;background:rgba(10,20,16,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1200px;margin:auto;display:flex;align-items:center;gap:12px;padding:11px 14px}
+.logo{font-size:23px;font-weight:800}.logo span{color:var(--grn)}
+.powered{font-size:11px;color:var(--mut)}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--mut);padding:8px 11px;border-radius:9px;cursor:pointer;font-size:14.5px;font-family:inherit}
+nav button.on{background:var(--card2);color:var(--grn);font-weight:700}
+main{max-width:1200px;margin:auto;padding:16px 14px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h3{font-size:16px;margin-bottom:12px;color:var(--grn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{font-size:12.5px;color:var(--mut);display:block;margin-bottom:4px}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 11px;font-size:15px;font-family:inherit}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--grn2);border-color:transparent}
+textarea{resize:vertical;min-height:64px}
+.cols{display:grid;grid-template-columns:1fr 1.35fr;gap:14px;align-items:start}
+.btn{background:linear-gradient(135deg,var(--grn),var(--grn2));color:#04150a;border:0;padding:12px 18px;border-radius:12px;font-weight:800;cursor:pointer;font-size:15px;font-family:inherit}
+.btn2{background:var(--card2);color:var(--txt);border:1px solid var(--line);padding:11px 16px;border-radius:12px;font-weight:700;cursor:pointer;font-size:14.5px;font-family:inherit}
+.btn-y{background:linear-gradient(135deg,var(--yel),#f59e0b);color:#1a1000}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.oe{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+.medrow{display:grid;grid-template-columns:2fr 1fr 1.2fr auto;gap:9px;align-items:end}
+.sug{position:relative}
+.suglist{position:absolute;left:0;right:0;top:100%;background:var(--card2);border:1px solid var(--line);border-radius:11px;z-index:50;max-height:300px;overflow:auto;display:none;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.suglist div{padding:10px 12px;cursor:pointer;font-size:14.5px;border-bottom:1px solid var(--line)}
+.suglist div:hover,.suglist div.sel{background:#1e3a29}
+.suglist small{color:var(--mut);display:block;font-size:12px}
+.info{color:var(--yel);font-size:13px;margin-top:8px;min-height:18px}
+.checks{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:14.5px}
+.checks label{display:flex;gap:6px;align-items:center;color:var(--txt);font-size:14.5px}
+.checks input{width:auto}
+.rxitem{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:9px;display:flex;gap:10px}
+.rxitem b{font-size:16px}.rxitem p{color:var(--mut);margin-top:3px}
+.rxitem button{background:none;border:0;color:var(--red);font-size:19px;cursor:pointer;margin-left:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut)}
+td button{background:none;border:0;color:var(--blue);cursor:pointer;font-size:13.5px;margin-right:8px;font-family:inherit}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--mut);padding:7px 14px;border-radius:99px;cursor:pointer;font-size:14px;font-family:inherit}
+.chip.on{background:var(--grn);color:#04150a;font-weight:800}
+.tpl{display:flex;gap:9px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:8px;font-size:14.5px}
+.tpl span{flex:1;white-space:pre-wrap}
+.tpl button{background:none;border:0;cursor:pointer;font-size:16px}
+.bottomnav{display:none}
+footer{text-align:center;color:var(--mut);padding:22px;font-size:13.5px}
+footer b{color:var(--grn)}
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:var(--grn);color:#04150a;font-weight:800;padding:11px 20px;border-radius:99px;display:none;z-index:99}
+#printArea{display:none}
+@media(max-width:820px){
+ .cols{grid-template-columns:1fr}.medrow{grid-template-columns:1fr 1fr}
+ nav{display:none}
+ .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:rgba(10,20,16,.97);border-top:1px solid var(--line);z-index:60}
+ .bottomnav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 2px 11px;font-size:11.5px;cursor:pointer;font-family:inherit}
+ .bottomnav button i{display:block;font-size:21px;font-style:normal;margin-bottom:2px}
+ .bottomnav button.on{color:var(--grn);font-weight:800}
+}
+@media print{
+ body>*{display:none!important}
+ #printArea{display:block!important;color:#000;background:#fff;font-family:'Noto Sans Bengali',sans-serif;padding:8mm}
+ .p-head{text-align:center;border-bottom:2.5px solid #16a34a;padding-bottom:8px}
+ .p-head h1{font-size:23px}.p-head p{font-size:13px;color:#333}
+ .p-pat{display:flex;flex-wrap:wrap;gap:6px 22px;border-bottom:1px solid #999;padding:8px 2px;font-size:14px}
+ .p-body{display:grid;grid-template-columns:34% 66%;min-height:150mm}
+ .p-left{border-right:1px solid #999;padding:10px 12px 10px 2px;font-size:13.5px}
+ .p-right{padding:10px 2px 10px 16px}
+ .p-left h4{text-decoration:underline;margin:10px 0 5px}
+ .p-rx{font-size:30px;font-weight:800}
+ .p-med{margin:13px 0}.p-med b{font-size:16px}.p-med p{margin-left:14px;font-size:14.5px}
+ .p-foot{text-align:center;border-top:1px solid #999;padding-top:7px;font-size:13px;margin-top:8px}
+ .p-sign{text-align:right;margin-top:34px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<div><div class="logo">💊 Auto <span>Rx</span></div><div class="powered">Powered by MR Digital</div></div>
+<nav id="topnav"></nav>
+</div></header>
+
+<main>
+<!-- PRESCRIPTION -->
+<section class="view on" id="v-rx">
+<div class="card"><h3>👤 রোগীর তথ্য</h3>
+<div class="grid">
+<div><label>Name</label><input id="pName" placeholder="রোগীর নাম"></div>
+<div><label>Age</label><input id="pAge" placeholder="বয়স"></div>
+<div><label>Sex</label><select id="pSex"><option value="">—</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+<div><label>Mobile</label><input id="pMobile" inputmode="tel" placeholder="মোবাইল"></div>
+<div><label>Address</label><input id="pAddr" placeholder="ঠিকানা"></div>
+<div><label>Reg No.</label><input id="pReg" inputmode="numeric"></div>
+<div><label>Weight (Kg)</label><input id="pWt" inputmode="decimal"></div>
+<div><label>Date</label><input id="pDate" type="date"></div>
+</div></div>
+
+<div class="cols">
+<div>
+<div class="card"><h3>🩺 Clinical</h3>
+<label>Disease / Condition / Dx</label><input id="dx" placeholder="Diagnosis">
+<div style="height:10px"></div>
+<label>C/C (Chief Complaints)</label>
+<div class="sug"><textarea id="cc" placeholder="যেমন: Fever for 3 days"></textarea><div class="suglist" id="ccSug"></div></div>
+<div style="height:10px"></div>
+<label>O/E (On Examination)</label>
+<div class="oe" id="oeBox"></div>
+<div style="height:10px"></div>
+<label>Ix (Investigations)</label><textarea id="ix" placeholder="CBC, RBS..."></textarea>
+<div style="height:10px"></div>
+<label>Drug History</label><textarea id="drugHist"></textarea>
+<div style="height:10px"></div>
+<label>Past History</label><textarea id="pastHist"></textarea>
+<div class="checks"><label><input type="checkbox" id="printPast"> Print Past H/O</label></div>
+</div>
+<div class="card"><h3>🧮 BMI Calculator</h3>
+<div class="grid">
+<div><label>Weight (Kg)</label><input id="bmiW" inputmode="decimal" oninput="bmi()"></div>
+<div><label>Height (Feet)</label><input id="bmiF" inputmode="decimal" oninput="bmi()"></div>
+<div><label>Height (Inch)</label><input id="bmiI" inputmode="decimal" oninput="bmi()"></div>
+</div>
+<p class="info" id="bmiOut"></p>
+</div>
+</div>
+
+<div>
+<div class="card"><h3>💊 ঔষধ যোগ করুন</h3>
+<div class="medrow">
+<div class="sug"><label>Type Brand Name</label><input id="mBrand" placeholder="যেমন: Napa" autocomplete="off"><div class="suglist" id="brandSug"></div></div>
+<div><label>Type Dose</label><input id="mDose" placeholder="১+১+১"></div>
+<div><label>Duration / Instruction</label><input id="mDur" placeholder="৭ দিন"></div>
+<button class="btn" onclick="addMed()">ADD</button>
+</div>
+<div class="checks">
+<label><input type="radio" name="meal" value="খাবার আগে"> খাবার আগে</label>
+<label><input type="radio" name="meal" value="খাবার পর" checked> খাবার পর</label>
+<button class="chip" onclick="durAdd('দিন')">+ দিন</button>
+<button class="chip" onclick="durAdd('মাস')">+ মাস</button>
+</div>
+<p class="info" id="medInfo"></p>
+<div id="rxList"></div>
+</div>
+
+<div class="card"><h3>📝 Advice</h3>
+<div class="sug"><textarea id="advice" placeholder="পরামর্শ লিখুন..."></textarea><div class="suglist" id="advSug"></div></div>
+<div style="height:12px"></div>
+<div class="grid">
+<div><label>Follow-up (দিন পর)</label><input id="followUp" inputmode="numeric" placeholder="৭"></div>
+<div><label>Paid (TK)</label><input id="paid" inputmode="numeric" value="300"></div>
+<div><label>Visit No</label><input id="visitNo" inputmode="numeric" value="1"></div>
+</div>
+</div>
+
+<div class="actions">
+<button class="btn" onclick="savePrint(true)">🖨️ Save &amp; Print</button>
+<button class="btn btn-y" onclick="savePrint(false)">Save &amp; Print (Header ছাড়া)</button>
+<button class="btn2" onclick="saveOnly()">💾 Save Only</button>
+<button class="btn2" onclick="newRx()">🆕 New</button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ALL PRESCRIPTIONS -->
+<section class="view" id="v-all">
+<div class="card"><h3>📋 সব প্রেসক্রিপশন</h3>
+<div class="grid">
+<div><label>Patient Name</label><input id="sName" oninput="renderAll()"></div>
+<div><label>Mobile</label><input id="sMobile" oninput="renderAll()"></div>
+<div><label>Reg. No</label><input id="sReg" oninput="renderAll()"></div>
+</div>
+<div style="overflow:auto;margin-top:12px"><table><thead><tr><th>SL</th><th>Name</th><th>Age</th><th>Sex</th><th>Mobile</th><th>RegNo</th><th>Date</th><th>Action</th></tr></thead><tbody id="allBody"></tbody></table></div>
+</div>
+</section>
+
+<!-- DRUG DATABASE -->
+<section class="view" id="v-drug">
+<div class="card"><h3>🔎 Drug Database (<span id="drugCount"></span> ঔষধ)</h3>
+<div class="grid">
+<div><label>Brand</label><input id="dBrand" placeholder="Brand নাম" oninput="searchDrug()"></div>
+<div><label>Generic</label><input id="dGeneric" placeholder="Generic নাম" oninput="searchDrug()"></div>
+<div><label>Company</label><input id="dCompany" placeholder="Company" oninput="searchDrug()"></div>
+</div>
+<div id="drugResults" style="margin-top:14px"></div>
+</div>
+</section>
+
+<!-- TEMPLATES -->
+<section class="view" id="v-tpl">
+<div class="card"><h3>🧩 Templates</h3>
+<div class="chips" id="tplChips"></div>
+<div class="actions" style="margin-bottom:12px">
+<input id="tplNew" placeholder="নতুন template লিখুন" style="flex:1;min-width:200px">
+<button class="btn" onclick="addTpl()">ADD NEW</button>
+</div>
+<div id="tplList"></div>
+</div>
+</section>
+
+<!-- APPOINTMENT -->
+<section class="view" id="v-appt">
+<div class="card"><h3>📅 Appointment</h3>
+<div class="grid">
+<div><label>Patient Name</label><input id="aName"></div>
+<div><label>Mobile</label><input id="aMobile" inputmode="tel"></div>
+<div><label>Date</label><input id="aDate" type="date"></div>
+<div><label>Time</label><input id="aTime" type="time"></div>
+</div>
+<div style="height:12px"></div>
+<button class="btn" onclick="addAppt()">Appointment যোগ করুন</button>
+<div style="overflow:auto;margin-top:14px"><table><thead><tr><th>Name</th><th>Mobile</th><th>Date</th><th>Time</th><th>Action</th></tr></thead><tbody id="apptBody"></tbody></table></div>
+</div>
+</section>
+
+<!-- PAYMENT -->
+<section class="view" id="v-pay">
+<div class="card"><h3>💰 Payment Records</h3>
+<p class="info" id="payTotal"></p>
+<div style="overflow:auto"><table><thead><tr><th>Date</th><th>Patient</th><th>RegNo</th><th>Paid (TK)</th></tr></thead><tbody id="payBody"></tbody></table></div>
+</div>
+</section>
+
+<!-- HEADER / SETTINGS -->
+<section class="view" id="v-set">
+<div class="card"><h3>🏥 Header Edit (ডাক্তারের তথ্য)</h3>
+<div class="grid">
+<div><label>Doctor Name &amp; Degrees</label><input id="hName" placeholder="Dr. ... MBBS, FCPS"></div>
+<div><label>Designation</label><input id="hDesig" placeholder="Consultant, Medicine"></div>
+<div><label>Chamber / Hospital</label><input id="hChamber" placeholder="Chamber address"></div>
+<div><label>Experience / Extra Line</label><input id="hExtra" placeholder="..."></div>
+<div><label>Mobile</label><input id="hMobile" inputmode="tel"></div>
+</div>
+<div style="height:12px"></div>
+<button class="btn" onclick="saveHeader()">Update</button>
+</div>
+<div class="card"><h3>⚙️ Page Options</h3>
+<div class="checks">
+<label><input type="checkbox" id="optHeader" checked> Header print</label>
+<label><input type="checkbox" id="optCC" checked> C/C print</label>
+<label><input type="checkbox" id="optOE" checked> O/E print</label>
+<label><input type="checkbox" id="optIx" checked> Ix print</label>
+<label><input type="checkbox" id="optAdvice" checked> Advice print</label>
+</div>
+<button class="btn2" onclick="saveOpts()">Save Options</button>
+</div>
+</section>
+</main>
+
+<footer>💊 <b>Auto Rx</b> — Powered by <b>MR Digital</b></footer>
+<nav class="bottomnav" id="botnav"></nav>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script src="meds.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("autorx_"+k))??d}catch(e){return d}},set(k,v){localStorage.setItem("autorx_"+k,JSON.stringify(v))}};
+const VIEWS=[["rx","💊","Prescription"],["all","📋","All Rx"],["drug","🔎","Drugs"],["tpl","🧩","Template"],["appt","📅","Appointment"],["pay","💰","Payment"],["set","⚙️","Settings"]];
+$("topnav").innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}" onclick="show('${v[0]}')">${v[2]}</button>`).join("");
+$("botnav").innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}" onclick="show('${v[0]}')"><i>${v[1]}</i>${v[2]}</button>`).join("");
+function show(v){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));
+ document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ if(v==="all")renderAll();if(v==="pay")renderPay();if(v==="appt")renderAppt();window.scrollTo(0,0)}
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",1600)}
+
+/* O/E */
+const OE=[["BP",""],["Pulse",""],["Temp",""],["Heart","S1+S2+M0"],["Lungs","NAD"],["Abd","Soft, Non-Tender"],["Anaemia",""],["Jaundice",""],["Cyanosis",""],["Oedema",""]];
+$("oeBox").innerHTML=OE.map((o,i)=>`<div><label>${o[0]}</label><input id="oe${i}" value="${o[1]}"></div>`).join("");
+
+/* Templates */
+const SYS_TPL={
+ "C/C":["Fever for 3 days","Cough for 5 days","Fever, cough & cold for 3 days","Abdominal pain for 2 days","Headache for 1 week","Body ache & weakness","Vomiting & loose motion since yesterday","Burning micturition for 3 days","Chest pain on exertion","Shortness of breath for 1 month"],
+ "Advice":["প্রচুর পানি পান করবেন","বিশ্রাম নেবেন","হালকা খাবার খাবেন","ধূমপান সম্পূর্ণ নিষেধ","লবণ কম খাবেন","প্রতিদিন ৩০ মিনিট হাঁটবেন","জ্বর ১০১°F এর বেশি হলে প্যারাসিটামল খাবেন","সমস্যা বাড়লে দ্রুত যোগাযোগ করবেন"],
+ "Dose":["১+০+১","১+১+১","০+০+১","১+০+০","০+১+০","১/২+০+১/২","২+২+২"],
+ "Duration":["৩ দিন","৫ দিন","৭ দিন","১৪ দিন","১ মাস","জ্বর থাকলে","ব্যথা থাকলে","চলবে"]
+};
+let tplCat="C/C";
+const TPL_CATS=["C/C","Advice","Dose","Duration"];
+$("tplChips").innerHTML=TPL_CATS.map(c=>`<button class="chip${c===tplCat?' on':''}" onclick="setTplCat('${c}')">${c}</button>`).join("");
+function userTpl(){return store.get("tpl",{})}
+function setTplCat(c){tplCat=c;document.querySelectorAll("#tplChips .chip").forEach(e=>e.classList.toggle("on",e.textContent===c));renderTpl()}
+function renderTpl(){const u=userTpl()[tplCat]||[];
+ $("tplList").innerHTML=(u.map((t,i)=>`<div class="tpl"><span>${t}</span><button onclick="delTpl(${i})">🗑️</button></div>`).join("")||"")+
+ `<p style="color:var(--mut);margin:10px 0 8px">System Templates</p>`+
+ SYS_TPL[tplCat].map(t=>`<div class="tpl"><span>${t}</span></div>`).join("")}
+function addTpl(){const v=$("tplNew").value.trim();if(!v)return;const u=userTpl();(u[tplCat]=u[tplCat]||[]).push(v);store.set("tpl",u);$("tplNew").value="";renderTpl();toast("Template যোগ হয়েছে ✓")}
+function delTpl(i){const u=userTpl();u[tplCat].splice(i,1);store.set("tpl",u);renderTpl()}
+renderTpl();
+
+/* Autocomplete helper */
+function autocomplete(input,list,getItems,onPick){
+ input.addEventListener("input",()=>{const q=input.value.trim().toLowerCase();
+  if(q.length<2){list.style.display="none";return}
+  const items=getItems(q).slice(0,10);
+  if(!items.length){list.style.display="none";return}
+  list.innerHTML=items.map((it,i)=>`<div data-i="${i}">${it.html}</div>`).join("");
+  list.style.display="block";
+  list.querySelectorAll("div").forEach(d=>d.onclick=()=>{onPick(items[+d.dataset.i]);list.style.display="none"})});
+ document.addEventListener("click",e=>{if(!list.contains(e.target)&&e.target!==input)list.style.display="none"});
+}
+const MEDS=window.MEDS||[];
+$("drugCount").textContent=MEDS.length.toLocaleString();
+const FORM_SHORT={"Tablet":"TAB.","Capsule":"CAP.","Syrup":"SYP.","Suspension":"SUSP.","Injection":"INJ.","Cream":"CREAM","Ointment":"OINT.","Drops":"DROP","Powder for Suspension":"SUSP.","Inhaler":"INH.","Suppository":"SUPP."};
+function medLabel(m){return `${FORM_SHORT[m[4]]||""} ${m[0].toUpperCase()} ${m[1]}`.trim()}
+let pickedMed=null;
+autocomplete($("mBrand"),$("brandSug"),
+ q=>MEDS.filter(m=>m[0].toLowerCase().startsWith(q)).concat(MEDS.filter(m=>!m[0].toLowerCase().startsWith(q)&&m[0].toLowerCase().includes(q)))
+   .map(m=>({m,html:`<b>${medLabel(m)}</b><small>${m[2]} • ${m[3]}</small>`})),
+ it=>{pickedMed=it.m;$("mBrand").value=medLabel(it.m);
+   if(!$("mDose").value)$("mDose").value="১+১+১";
+   $("medInfo").textContent=`${it.m[2]} | ${it.m[3]} | ${it.m[4]}`;$("mDose").focus()});
+autocomplete($("cc"),$("ccSug"),
+ q=>[...(userTpl()["C/C"]||[]),...SYS_TPL["C/C"]].filter(t=>t.toLowerCase().includes(q)).map(t=>({t,html:t})),
+ it=>{$("cc").value=($("cc").value.trim()?$("cc").value.trim()+"\n":"")+it.t});
+autocomplete($("advice"),$("advSug"),
+ q=>[...(userTpl()["Advice"]||[]),...SYS_TPL["Advice"]].filter(t=>t.includes(q)).map(t=>({t,html:t})),
+ it=>{$("advice").value=($("advice").value.trim()?$("advice").value.trim()+"\n":"")+it.t});
+
+/* Rx list */
+let rxMeds=[];
+function durAdd(u){const v=$("mDur").value.trim();$("mDur").value=v&&!v.endsWith(u)?v+" "+u:v||"৭ "+u}
+function addMed(){const name=$("mBrand").value.trim();if(!name){toast("ঔষধের নাম লিখুন");return}
+ const meal=document.querySelector("input[name=meal]:checked").value;
+ rxMeds.push({name,dose:$("mDose").value.trim(),dur:$("mDur").value.trim(),meal,
+   generic:pickedMed?pickedMed[2]:"",company:pickedMed?pickedMed[3]:""});
+ pickedMed=null;$("mBrand").value="";$("mDose").value="";$("mDur").value="";$("medInfo").textContent="";
+ renderRx();$("mBrand").focus()}
+function renderRx(){$("rxList").innerHTML=rxMeds.map((m,i)=>`<div class="rxitem"><div><b>${i+1}. ${m.name}</b><p>${m.dose} — (${m.meal})${m.dur?" — "+m.dur+" খাবেন":""}</p></div><button onclick="rxMeds.splice(${i},1);renderRx()">✕</button></div>`).join("")||'<p style="color:var(--mut)">কোনো ঔষধ যোগ করা হয়নি</p>'}
+renderRx();
+
+/* BMI */
+function bmi(){const w=+$("bmiW").value,f=+$("bmiF").value,i=+$("bmiI").value||0;
+ if(!w||!f){$("bmiOut").textContent="";return}
+ const m=(f*12+i)*0.0254,b=w/(m*m);
+ const cls=b<18.5?"Underweight":b<25?"Normal":b<30?"Overweight":"Obese";
+ $("bmiOut").textContent=`BMI = ${b.toFixed(1)} (${cls}) • Ideal Weight: ${(21.7*m*m).toFixed(1)} Kg`}
+
+/* Save / Print */
+function collect(){return{id:Date.now(),name:$("pName").value,age:$("pAge").value,sex:$("pSex").value,mobile:$("pMobile").value,addr:$("pAddr").value,reg:$("pReg").value,wt:$("pWt").value,date:$("pDate").value,dx:$("dx").value,cc:$("cc").value,oe:OE.map((o,i)=>[o[0],$("oe"+i).value]).filter(x=>x[1].trim()),ix:$("ix").value,drugHist:$("drugHist").value,pastHist:$("pastHist").value,printPast:$("printPast").checked,meds:rxMeds,advice:$("advice").value,followUp:$("followUp").value,paid:$("paid").value,visitNo:$("visitNo").value}}
+function saveRx(){const r=collect();const all=store.get("rx",[]);all.unshift(r);store.set("rx",all);
+ store.set("nextReg",(+($("pReg").value)||0)+1);return r}
+function saveOnly(){saveRx();toast("Prescription save হয়েছে ✓")}
+function header(){return store.get("header",{name:"",desig:"",chamber:"",extra:"",mobile:""})}
+function opts(){return store.get("opts",{header:true,cc:true,oe:true,ix:true,advice:true})}
+function printRx(r,withHeader){
+ const h=header(),o=opts();
+ const d=r.date?new Date(r.date+"T00:00").toLocaleDateString("en-GB"):"";
+ $("printArea").innerHTML=`
+ ${withHeader&&o.header?`<div class="p-head"><h1>${h.name||"Auto Rx"}</h1>${h.extra?`<p>${h.extra}</p>`:""}${h.desig?`<p>${h.desig}</p>`:""}${h.chamber?`<p>${h.chamber}</p>`:""}${h.mobile?`<p>Mobile: ${h.mobile}</p>`:""}</div>`:""}
+ <div class="p-pat"><span><b>Name:</b> ${r.name}</span><span><b>Age:</b> ${r.age}</span><span><b>Sex:</b> ${r.sex}</span><span><b>Date:</b> ${d}</span><span><b>Reg. No:</b> ${r.reg}</span>${r.wt?`<span><b>Wt:</b> ${r.wt} Kg</span>`:""}${r.mobile?`<span><b>Mobile:</b> ${r.mobile}</span>`:""}${r.addr?`<span><b>Address:</b> ${r.addr}</span>`:""}</div>
+ <div class="p-body">
+  <div class="p-left">
+   <p>Visit No: ${r.visitNo||1}</p>
+   ${r.dx?`<h4>Dx</h4><p>${r.dx}</p>`:""}
+   ${o.cc&&r.cc?`<h4>C/C</h4><p>${r.cc.replace(/\n/g,"<br>")}</p>`:""}
+   ${o.oe&&r.oe.length?`<h4>O/E</h4>${r.oe.map(x=>`<p>${x[0]} : ${x[1]}</p>`).join("")}`:""}
+   ${o.ix&&r.ix?`<h4>Ix</h4><p>${r.ix.replace(/\n/g,"<br>")}</p>`:""}
+   ${r.printPast&&r.pastHist?`<h4>Past History</h4><p>${r.pastHist.replace(/\n/g,"<br>")}</p>`:""}
+   ${o.advice&&r.advice?`<h4>Advice</h4><p>${r.advice.replace(/\n/g,"<br>")}</p>`:""}
+   ${r.followUp?`<h4>Follow-up</h4><p>${r.followUp} দিন পর আসবেন।</p>`:""}
+  </div>
+  <div class="p-right"><div class="p-rx">Rx.</div>
+   ${r.meds.map((m,i)=>`<div class="p-med"><b>${i+1}. ${m.name}</b><p>${m.dose} — (${m.meal})${m.dur?" — "+m.dur+" খাবেন":""} ।</p></div>`).join("")}
+   <div class="p-sign">...........................<br>Signature</div>
+  </div>
+ </div>
+ <div class="p-foot">নিয়ম মাফিক ঔষধ খাবেন। ডাক্তারের পরামর্শ ব্যতীত ঔষধ পরিবর্তন নিষেধ।<br><small>Auto Rx — Powered by MR Digital</small></div>`;
+ window.print()}
+function savePrint(withHeader){const r=saveRx();printRx(r,withHeader)}
+function newRx(){["pName","pAge","pMobile","pAddr","pWt","dx","cc","ix","drugHist","pastHist","advice","followUp"].forEach(id=>$(id).value="");
+ rxMeds=[];renderRx();$("pReg").value=store.get("nextReg",1);$("pDate").value=new Date().toISOString().slice(0,10);show("rx")}
+
+/* All prescriptions */
+function renderAll(){const qn=$("sName").value.toLowerCase(),qm=$("sMobile").value,qg=$("sReg").value;
+ const all=store.get("rx",[]).filter(r=>(!qn||r.name.toLowerCase().includes(qn))&&(!qm||r.mobile.includes(qm))&&(!qg||String(r.reg).includes(qg)));
+ $("allBody").innerHTML=all.map((r,i)=>`<tr><td>${i+1}</td><td>${r.name}</td><td>${r.age}</td><td>${r.sex}</td><td>${r.mobile}</td><td>${r.reg}</td><td>${r.date}</td>
+ <td><button onclick="printSaved(${r.id},true)">Print</button><button onclick="printSaved(${r.id},false)">Prnt W/H</button><button onclick="delRx(${r.id})" style="color:var(--red)">Delete</button></td></tr>`).join("")||'<tr><td colspan="8" style="color:var(--mut)">কোনো prescription নেই</td></tr>'}
+function printSaved(id,wh){const r=store.get("rx",[]).find(x=>x.id===id);if(r)printRx(r,wh)}
+function delRx(id){if(!confirm("Delete করবেন?"))return;store.set("rx",store.get("rx",[]).filter(x=>x.id!==id));renderAll()}
+
+/* Drug database */
+function searchDrug(){const b=$("dBrand").value.trim().toLowerCase(),g=$("dGeneric").value.trim().toLowerCase(),c=$("dCompany").value.trim().toLowerCase();
+ if(!b&&!g&&!c){$("drugResults").innerHTML="";return}
+ const res=MEDS.filter(m=>(!b||m[0].toLowerCase().includes(b))&&(!g||m[2].toLowerCase().includes(g))&&(!c||m[3].toLowerCase().includes(c))).slice(0,40);
+ $("drugResults").innerHTML=res.map(m=>`<div class="tpl"><span><b>${medLabel(m)}</b><br><small style="color:var(--mut)">Generic: ${m[2]} • ${m[3]} • ${m[4]}</small></span>
+ <button class="chip" onclick='useDrug(${JSON.stringify(m).replace(/'/g,"&#39;")})'>Rx এ যোগ</button></div>`).join("")||'<p style="color:var(--mut)">পাওয়া যায়নি</p>'}
+function useDrug(m){show("rx");pickedMed=m;$("mBrand").value=medLabel(m);$("mDose").value="১+১+১";
+ $("medInfo").textContent=`${m[2]} | ${m[3]} | ${m[4]}`;toast("ঔষধ বসানো হয়েছে — ADD চাপুন")}
+
+/* Appointment */
+function addAppt(){const a={id:Date.now(),name:$("aName").value,mobile:$("aMobile").value,date:$("aDate").value,time:$("aTime").value};
+ if(!a.name||!a.date){toast("নাম ও তারিখ দিন");return}
+ const all=store.get("appt",[]);all.push(a);all.sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));store.set("appt",all);
+ $("aName").value="";$("aMobile").value="";renderAppt();toast("Appointment যোগ হয়েছে ✓")}
+function renderAppt(){$("apptBody").innerHTML=store.get("appt",[]).map(a=>`<tr><td>${a.name}</td><td>${a.mobile}</td><td>${a.date}</td><td>${a.time}</td>
+ <td><button onclick="delAppt(${a.id})" style="color:var(--red)">Delete</button></td></tr>`).join("")||'<tr><td colspan="5" style="color:var(--mut)">কোনো appointment নেই</td></tr>'}
+function delAppt(id){store.set("appt",store.get("appt",[]).filter(x=>x.id!==id));renderAppt()}
+
+/* Payment */
+function renderPay(){const all=store.get("rx",[]);
+ $("payTotal").textContent="মোট আয়: ৳"+all.reduce((s,r)=>s+(+r.paid||0),0).toLocaleString();
+ $("payBody").innerHTML=all.map(r=>`<tr><td>${r.date}</td><td>${r.name}</td><td>${r.reg}</td><td>৳${r.paid||0}</td></tr>`).join("")||'<tr><td colspan="4" style="color:var(--mut)">কোনো record নেই</td></tr>'}
+
+/* Header & options */
+function saveHeader(){store.set("header",{name:$("hName").value,desig:$("hDesig").value,chamber:$("hChamber").value,extra:$("hExtra").value,mobile:$("hMobile").value});toast("Header update হয়েছে ✓")}
+function saveOpts(){store.set("opts",{header:$("optHeader").checked,cc:$("optCC").checked,oe:$("optOE").checked,ix:$("optIx").checked,advice:$("optAdvice").checked});toast("Options save হয়েছে ✓")}
+(function init(){const h=header();$("hName").value=h.name;$("hDesig").value=h.desig;$("hChamber").value=h.chamber;$("hExtra").value=h.extra;$("hMobile").value=h.mobile;
+ const o=opts();$("optHeader").checked=o.header;$("optCC").checked=o.cc;$("optOE").checked=o.oe;$("optIx").checked=o.ix;$("optAdvice").checked=o.advice;
+ $("pReg").value=store.get("nextReg",1);$("pDate").value=new Date().toISOString().slice(0,10);
+ $("aDate").value=new Date().toISOString().slice(0,10);show("rx")})();
+</script>
+</body>
+</html>
