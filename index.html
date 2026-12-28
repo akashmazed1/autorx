@@ -69,11 +69,11 @@ footer b{color:var(--grn)}
 }
 @media print{
  body>*{display:none!important}
- #printArea{display:block!important;color:#000;background:#fff;font-family:'Noto Sans Bengali',sans-serif;padding:8mm}
- .p-head{text-align:center;border-bottom:2.5px solid #16a34a;padding-bottom:8px}
+ #printArea{display:flex!important;flex-direction:column;min-height:96vh;color:#000;background:#fff;font-family:'Noto Sans Bengali',sans-serif;padding:4mm}
+ .p-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2.5px solid #16a34a;padding-bottom:8px}.p-head .p-doc{text-align:left}.p-head .p-chamber{text-align:right}
  .p-head h1{font-size:23px}.p-head p{font-size:13px;color:#333}
  .p-pat{display:flex;flex-wrap:wrap;gap:6px 22px;border-bottom:1px solid #999;padding:8px 2px;font-size:14px}
- .p-body{display:grid;grid-template-columns:34% 66%;min-height:150mm}
+ .p-body{display:grid;grid-template-columns:34% 66%;flex:1}
  .p-left{border-right:1px solid #999;padding:10px 12px 10px 2px;font-size:13.5px}
  .p-right{padding:10px 2px 10px 16px}
  .p-left h4{text-decoration:underline;margin:10px 0 5px}
@@ -365,7 +365,7 @@ function printRx(r,withHeader){
  const h=header(),o=opts();
  const d=r.date?new Date(r.date+"T00:00").toLocaleDateString("en-GB"):"";
  $("printArea").innerHTML=`
- ${withHeader&&o.header?`<div class="p-head"><h1>${h.name||"Auto Rx"}</h1>${h.extra?`<p>${h.extra}</p>`:""}${h.desig?`<p>${h.desig}</p>`:""}</div>`:""}
+ ${withHeader&&o.header?`<div class="p-head"><div class="p-doc"><h1>${h.name||"Auto Rx"}</h1>${h.extra?`<p>${h.extra}</p>`:""}${h.desig?`<p>${h.desig}</p>`:""}</div><div class="p-chamber">${h.chamberName?`<p><b>${h.chamberName}</b></p>`:""}${h.chamberAddr?`<p>${h.chamberAddr}</p>`:""}${h.chamberPhone?`<p>Phone: ${h.chamberPhone}</p>`:""}</div></div>`:""}
  <div class="p-pat"><span><b>Name:</b> ${r.name}</span><span><b>Age:</b> ${r.age}</span><span><b>Sex:</b> ${r.sex}</span><span><b>Date:</b> ${d}</span><span><b>Reg. No:</b> ${r.reg}</span>${r.wt?`<span><b>Wt:</b> ${r.wt} Kg</span>`:""}${r.mobile?`<span><b>Mobile:</b> ${r.mobile}</span>`:""}${r.addr?`<span><b>Address:</b> ${r.addr}</span>`:""}</div>
  <div class="p-body">
   <div class="p-left">
@@ -383,7 +383,7 @@ function printRx(r,withHeader){
    <div class="p-sign">...........................<br>Signature</div>
   </div>
  </div>
- <div class="p-foot">${h.chamberName?`<b>${h.chamberName}</b>${h.chamberAddr?" — "+h.chamberAddr:""}${h.chamberPhone?" • Phone: "+h.chamberPhone:""}<br>`:""}নিয়ম মাফিক ঔষধ খাবেন। ডাক্তারের পরামর্শ ব্যতীত ঔষধ পরিবর্তন নিষেধ।<br><small>Auto Rx — Powered by MR Digital</small></div>`;
+ <div class="p-foot">নিয়ম মাফিক ঔষধ খাবেন। ডাক্তারের পরামর্শ ব্যতীত ঔষধ পরিবর্তন নিষেধ।<br><small>Auto Rx — Powered by MR Digital</small></div>`;
  let st=document.getElementById("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
  st.textContent="@page{size:"+(o.pageSize||"A4")+";margin:8mm}";
  window.print()}
