@@ -236,15 +236,23 @@ footer b{color:var(--grn)}
 <div class="grid">
 <div><label>Doctor Name &amp; Degrees</label><input id="hName" placeholder="Dr. ... MBBS, FCPS"></div>
 <div><label>Designation</label><input id="hDesig" placeholder="Consultant, Medicine"></div>
-<div><label>Chamber Name</label><input id="hChamberName" placeholder="Chamber er naam"></div>
-<div><label>Chamber Address</label><input id="hChamberAddr" placeholder="Chamber er thikana"></div>
-<div><label>Chamber Phone Number</label><input id="hChamberPhone" inputmode="tel" placeholder="Chamber er phone"></div>
 <div><label>Experience / Extra Line</label><input id="hExtra" placeholder="..."></div>
 </div>
 <div style="height:12px"></div>
 <button class="btn" onclick="saveHeader()">Update</button>
 </div>
+<div class="card"><h3>🏥 Chamber Edit</h3>
+<div class="grid">
+<div><label>Chamber Name</label><input id="hChamberName" placeholder="Chamber er naam"></div>
+<div><label>Chamber Address</label><input id="hChamberAddr" placeholder="Chamber er thikana"></div>
+<div><label>Chamber Phone Number</label><input id="hChamberPhone" inputmode="tel" placeholder="Chamber er phone"></div>
+</div>
+<div style="height:12px"></div>
+<button class="btn" onclick="saveChamber()">Update Chamber</button>
+</div>
 <div class="card"><h3>⚙️ Page Options</h3>
+<div class="grid"><div><label>Page Size</label><select id="optPageSize"><option value="A4">A4</option><option value="A5">A5</option></select></div></div>
+<div style="height:10px"></div>
 <div class="checks">
 <label><input type="checkbox" id="optHeader" checked> Header print</label>
 <label><input type="checkbox" id="optCC" checked> C/C print</label>
@@ -352,12 +360,12 @@ function saveRx(){const r=collect();const all=store.get("rx",[]);all.unshift(r);
  store.set("nextReg",(+($("pReg").value)||0)+1);return r}
 function saveOnly(){saveRx();toast("Prescription save হয়েছে ✓")}
 function header(){return store.get("header",{name:"",desig:"",extra:"",chamberName:"",chamberAddr:"",chamberPhone:""})}
-function opts(){return store.get("opts",{header:true,cc:true,oe:true,ix:true,advice:true})}
+function opts(){return store.get("opts",{header:true,cc:true,oe:true,ix:true,advice:true,pageSize:"A4"})}
 function printRx(r,withHeader){
  const h=header(),o=opts();
  const d=r.date?new Date(r.date+"T00:00").toLocaleDateString("en-GB"):"";
  $("printArea").innerHTML=`
- ${withHeader&&o.header?`<div class="p-head"><h1>${h.name||"Auto Rx"}</h1>${h.extra?`<p>${h.extra}</p>`:""}${h.desig?`<p>${h.desig}</p>`:""}${h.chamberName?`<p><b>${h.chamberName}</b></p>`:""}${h.chamberAddr?`<p>${h.chamberAddr}</p>`:""}${h.chamberPhone?`<p>Phone: ${h.chamberPhone}</p>`:""}</div>`:""}
+ ${withHeader&&o.header?`<div class="p-head"><h1>${h.name||"Auto Rx"}</h1>${h.extra?`<p>${h.extra}</p>`:""}${h.desig?`<p>${h.desig}</p>`:""}</div>`:""}
  <div class="p-pat"><span><b>Name:</b> ${r.name}</span><span><b>Age:</b> ${r.age}</span><span><b>Sex:</b> ${r.sex}</span><span><b>Date:</b> ${d}</span><span><b>Reg. No:</b> ${r.reg}</span>${r.wt?`<span><b>Wt:</b> ${r.wt} Kg</span>`:""}${r.mobile?`<span><b>Mobile:</b> ${r.mobile}</span>`:""}${r.addr?`<span><b>Address:</b> ${r.addr}</span>`:""}</div>
  <div class="p-body">
   <div class="p-left">
@@ -375,7 +383,9 @@ function printRx(r,withHeader){
    <div class="p-sign">...........................<br>Signature</div>
   </div>
  </div>
- <div class="p-foot">নিয়ম মাফিক ঔষধ খাবেন। ডাক্তারের পরামর্শ ব্যতীত ঔষধ পরিবর্তন নিষেধ।<br><small>Auto Rx — Powered by MR Digital</small></div>`;
+ <div class="p-foot">${h.chamberName?`<b>${h.chamberName}</b>${h.chamberAddr?" — "+h.chamberAddr:""}${h.chamberPhone?" • Phone: "+h.chamberPhone:""}<br>`:""}নিয়ম মাফিক ঔষধ খাবেন। ডাক্তারের পরামর্শ ব্যতীত ঔষধ পরিবর্তন নিষেধ।<br><small>Auto Rx — Powered by MR Digital</small></div>`;
+ let st=document.getElementById("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
+ st.textContent="@page{size:"+(o.pageSize||"A4")+";margin:8mm}";
  window.print()}
 function savePrint(withHeader){const r=saveRx();printRx(r,withHeader)}
 function newRx(){["pName","pAge","pMobile","pAddr","pWt","dx","cc","ix","drugHist","pastHist","advice","followUp"].forEach(id=>$(id).value="");
@@ -413,10 +423,11 @@ function renderPay(){const all=store.get("rx",[]);
  $("payBody").innerHTML=all.map(r=>`<tr><td>${r.date}</td><td>${r.name}</td><td>${r.reg}</td><td>৳${r.paid||0}</td></tr>`).join("")||'<tr><td colspan="4" style="color:var(--mut)">কোনো record নেই</td></tr>'}
 
 /* Header & options */
-function saveHeader(){store.set("header",{name:$("hName").value,desig:$("hDesig").value,extra:$("hExtra").value,chamberName:$("hChamberName").value,chamberAddr:$("hChamberAddr").value,chamberPhone:$("hChamberPhone").value});toast("Header update হয়েছে ✓")}
-function saveOpts(){store.set("opts",{header:$("optHeader").checked,cc:$("optCC").checked,oe:$("optOE").checked,ix:$("optIx").checked,advice:$("optAdvice").checked});toast("Options save হয়েছে ✓")}
+function saveHeader(){store.set("header",Object.assign(header(),{name:$("hName").value,desig:$("hDesig").value,extra:$("hExtra").value}));toast("Header update হয়েছে ✓")}
+function saveChamber(){store.set("header",Object.assign(header(),{chamberName:$("hChamberName").value,chamberAddr:$("hChamberAddr").value,chamberPhone:$("hChamberPhone").value}));toast("Chamber update হয়েছে ✓")}
+function saveOpts(){store.set("opts",{header:$("optHeader").checked,cc:$("optCC").checked,oe:$("optOE").checked,ix:$("optIx").checked,advice:$("optAdvice").checked,pageSize:$("optPageSize").value});toast("Options save হয়েছে ✓")}
 (function init(){const h=header();$("hName").value=h.name;$("hDesig").value=h.desig;$("hExtra").value=h.extra;$("hChamberName").value=h.chamberName||"";$("hChamberAddr").value=h.chamberAddr||h.chamber||"";$("hChamberPhone").value=h.chamberPhone||"";
- const o=opts();$("optHeader").checked=o.header;$("optCC").checked=o.cc;$("optOE").checked=o.oe;$("optIx").checked=o.ix;$("optAdvice").checked=o.advice;
+ const o=opts();$("optHeader").checked=o.header;$("optCC").checked=o.cc;$("optOE").checked=o.oe;$("optIx").checked=o.ix;$("optAdvice").checked=o.advice;$("optPageSize").value=o.pageSize||"A4";
  $("pReg").value=store.get("nextReg",1);$("pDate").value=new Date().toISOString().slice(0,10);
  $("aDate").value=new Date().toISOString().slice(0,10);show("rx")})();
 </script>
